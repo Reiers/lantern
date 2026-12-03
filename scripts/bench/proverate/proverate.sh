@@ -53,7 +53,7 @@ fi
 
 addr_filter=""
 if [[ -n "$FROM_FILTER" ]]; then
-  addr_filter="AND s.from_address = lower('$FROM_FILTER')"
+  addr_filter="AND lower(s.from_address) = lower('$FROM_FILTER')"
 fi
 
 # All eth sends in the window that look like PDP activity. Curio tags its
@@ -72,7 +72,10 @@ WITH sends AS (
   LEFT JOIN ${SCHEMA}.message_waits_eth w
     ON w.signed_tx_hash = s.signed_hash
   WHERE s.send_time >= now() - interval '${HOURS} hours'
-    AND s.send_reason IN ('pdp-prove', 'settle-rail', 'pdp-settle', 'pdp-add-root', 'pdp-remove-root')
+    AND s.send_reason IN ('pdp-prove', 'pdp-proving-period', 'pdp-proving-init',
+                            'settleRail',
+                            'pdp-addpieces', 'pdp-create-and-add', 'pdp-mkdataset',
+                            'pdp-terminate-data-set', 'pdp-terminate-service', 'pdp-cleanup-pieces')
     ${addr_filter}
 ),
 classified AS (

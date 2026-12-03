@@ -70,18 +70,33 @@ if [[ -n "${FOOTPRINT_UNIT:-}${FOOTPRINT_CONTAINER:-}" ]]; then
 fi
 
 # curioburst runs for the full duration and writes JSON.
-pushd "$HERE/curioburst" >/dev/null
-go run . \
-  -rpc "$CHAIN_RPC" \
-  ${CHAIN_HTTP:+-http "$CHAIN_HTTP"} \
-  ${CHAIN_TOKEN:+-token "$CHAIN_TOKEN"} \
-  -ref "$REF_RPC" \
-  -n "$BURST_N" \
-  -duration "$DURATION" \
-  -warmup 3 \
-  -json "$OUTDIR/curioburst.json" \
-  2>&1 | tee "$OUTDIR/curioburst.log"
-popd >/dev/null
+# Operators without Go installed can set CURIOBURST_BIN to a pre-built binary
+# (e.g. cross-compiled on another host and scp'd over).
+if [[ -n "${CURIOBURST_BIN:-}" && -x "${CURIOBURST_BIN}" ]]; then
+  "$CURIOBURST_BIN" \
+    -rpc "$CHAIN_RPC" \
+    ${CHAIN_HTTP:+-http "$CHAIN_HTTP"} \
+    ${CHAIN_TOKEN:+-token "$CHAIN_TOKEN"} \
+    -ref "$REF_RPC" \
+    -n "$BURST_N" \
+    -duration "$DURATION" \
+    -warmup 3 \
+    -json "$OUTDIR/curioburst.json" \
+    2>&1 | tee "$OUTDIR/curioburst.log"
+else
+  pushd "$HERE/curioburst" >/dev/null
+  go run . \
+    -rpc "$CHAIN_RPC" \
+    ${CHAIN_HTTP:+-http "$CHAIN_HTTP"} \
+    ${CHAIN_TOKEN:+-token "$CHAIN_TOKEN"} \
+    -ref "$REF_RPC" \
+    -n "$BURST_N" \
+    -duration "$DURATION" \
+    -warmup 3 \
+    -json "$OUTDIR/curioburst.json" \
+    2>&1 | tee "$OUTDIR/curioburst.log"
+  popd >/dev/null
+fi
 
 # proverate is point-in-time; run it after curioburst so the window
 # matches the just-finished curioburst run.
