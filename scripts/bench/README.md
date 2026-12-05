@@ -118,7 +118,8 @@ If you re-run this harness and get materially different numbers:
 ## Published runs
 
 Our current draft run lives in [`docs/M3-BENCHMARK.md`](../../docs/M3-BENCHMARK.md)
-with the raw `runs/` dirs committed alongside.
+with the raw `runs/` dirs committed alongside, including the Lotus capture in
+`docs/bench-runs/20261204T225943Z_lotus_v1.39.1/`.
 
 ## Honest limits
 
@@ -134,6 +135,6 @@ with the raw `runs/` dirs committed alongside.
 - Footprint is wall-clock, not amortised. A backend that defers work (GC,
   compaction) may look lighter in a 1-hour window than in a 24-hour one.
 - Forest is not the primary reference in this milestone. Lotus is.
-- The current published draft only has the Lantern run captured in the repo
-  snapshot used for assembly. Capture the Lotus run before final publish if
-  you want the comparison tables fully populated.
+- The published draft now has both runs captured locally. The Lotus run dir in
+  this workspace still lacks `footprint.csv`, so the report calls that out
+  explicitly instead of inventing a benchmark-window footprint.

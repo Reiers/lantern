@@ -1,6 +1,6 @@
 # M3 - Lantern pure-Go PDP chain path vs Lotus
 
-**Status:** draft assembled from the completed Lantern run on node2. The recovered workspace does not contain a Lotus run dir yet, so the Lotus column is still pending capture in this snapshot. The framing is corrected here anyway: Lotus is the reference, Forest is not.
+**Status:** both benchmark runs are captured locally now. Lantern ran on node2. Lotus ran on mini, and the run dir is in `docs/bench-runs/`. The framing stays Lotus-first, not Forest.
 
 ## Why this benchmark
 
@@ -34,12 +34,13 @@ Why Lotus, not Forest:
 
 | | Lantern run | Lotus run |
 |---|---|---|
-| Host | node2 (dual Xeon E5-2667v2, 60 GiB RAM, 3.6 TB NVMe, Ubuntu) | same |
-| Backend version | Lantern v1.10.1 | pending capture |
+| Run shape | same-host, Curio-PDP and Lantern both on node2 | cross-host, Curio-PDP on node2 and Lotus RPC on mini |
+| Host | node2 (dual Xeon E5-2667v2, 60 GiB RAM, 3.6 TB NVMe, Ubuntu) | mini (M5 Pro, 24 GiB RAM, Lotus RPC on 10.20.0.183:1234) |
+| Backend version | Lantern v1.10.1 | Lotus v1.39.1 |
 | Curio-PDP version | filecoin/curio-pdp:calibnet (skiff, built from curio main) | same |
 | Reference cross-check endpoint | api.calibration.node.glif.io | same |
-| Window | 2026-12-03 21:47Z to 2026-12-04 01:47Z | pending capture |
-| Active PDP data sets on provider 56 | 22-28 during the window | same |
+| Window | 2026-12-03 21:47Z to 2026-12-04 01:47Z | 2026-12-04 22:59Z to 2026-12-05 00:59Z |
+| Active PDP data sets on provider 56 | 22-28 during the window | 22-28 during the window |
 | Yugabyte database | shared across both runs (provider 56 production DB) | same |
 
 ## Results
@@ -48,15 +49,15 @@ Why Lotus, not Forest:
 
 | Method | Lantern p50 | Lantern p99 | Lantern err% | Lotus p50 | Lotus p99 | Lotus err% |
 |---|---:|---:|---:|---:|---:|---:|
-| `eth_call getNextChallengeEpoch` | 10.8 | 508.0 | 0.00 | pending | pending | pending |
-| `eth_call getDataSetLeafCount` | 10.8 | 508.1 | 0.00 | pending | pending | pending |
-| `eth_call getChallengeRange` | 10.8 | 508.5 | 0.00 | pending | pending | pending |
-| `eth_getBlockByNumber latest` | 16.1 | 562.6 | 0.00 | pending | pending | pending |
-| `eth_blockNumber` | 9.9 | 18.9 | 0.00 | pending | pending | pending |
-| `eth_getTransactionReceipt` | 11.4 | 22.7 | 0.00 | pending | pending | pending |
-| `Filecoin.StateGetRandomnessDigestFromBeacon` | 1.4 | 7.3 | 0.63 | pending | pending | pending |
+| `eth_call getNextChallengeEpoch` | 10.8 | 508.0 | 0.00 | 65.5 | 110.7 | 0.00 |
+| `eth_call getDataSetLeafCount` | 10.8 | 508.1 | 0.00 | 65.4 | 111.7 | 0.00 |
+| `eth_call getChallengeRange` | 10.8 | 508.5 | 0.00 | 65.6 | 108.7 | 0.00 |
+| `eth_getBlockByNumber latest` | 16.1 | 562.6 | 0.00 | 33.6 | 85.5 | 0.00 |
+| `eth_blockNumber` | 9.9 | 18.9 | 0.00 | 22.8 | 83.6 | 0.00 |
+| `eth_getTransactionReceipt` | 11.4 | 22.7 | 0.00 | 36.8 | 92.7 | 0.00 |
+| `Filecoin.StateGetRandomnessDigestFromBeacon` | 1.4 | 7.3 | 0.63 | 8.1 | 39.8 | 0.00 |
 
-Correctness on the completed Lantern window: 0 view mismatches vs reference.
+Correctness on the completed Lantern and Lotus windows: 0 view mismatches vs reference on both runs.
 
 ### 2. Head freshness
 
@@ -64,11 +65,11 @@ Sampled every 5 seconds over the full window. Curio's own Chain page flags a bac
 
 | | Lantern | Lotus |
 |---|---:|---:|
-| Head age p50 | 16.0s | pending |
-| Head age p95 | 26.0s | pending |
-| Head age max | 56.1s | pending |
-| Samples >= 45s (Curio "slow") | 9 | pending |
-| Epochs behind reference (mode) | -1 | pending |
+| Head age p50 | 16.0s | 17.9s |
+| Head age p95 | 26.0s | 27.9s |
+| Head age max | 56.1s | 57.9s |
+| Samples >= 45s (Curio "slow") | 9 | 6 |
+| Epochs behind reference (mode) | -1 | -1 |
 
 ### 3. Prove outcomes
 
@@ -76,29 +77,33 @@ All Curio-PDP eth sends with `send_reason` in `pdp-prove`, `settleRail`, `pdp-se
 
 | | Lantern | Lotus |
 |---|---:|---:|
-| Total sent | 201 | pending |
-| Confirmed | 97 | pending |
-| Reverted | 60 | pending |
-| Unbroadcast | 0 | pending |
-| Pending at window end | 44 | pending |
+| Total sent | 201 | 64 |
+| Confirmed | 97 | 45 |
+| Reverted | 60 | 0 |
+| Unbroadcast | 0 | 0 |
+| Pending at window end | 44 | 19 |
 
 Revert causes (Lantern):
 
 - confirmed: 60
 
+Revert causes (Lotus):
+
+- none in this window
+
 ### 4. Resource footprint
 
-30-second samples of the backend process over the full window.
+The Lotus run dir as captured locally did not include `footprint.csv`, so the Lotus column below is a live post-run spot sample from the daemon that served the benchmark, not a captured window artifact.
 
 | | Lantern | Lotus |
 |---|---:|---:|
-| RSS p50 | 4.25 GB | pending |
-| RSS p95 | 4.87 GB | pending |
-| RSS peak | 5.16 GB | pending |
-| CPU p50 | 7.5% | pending |
-| CPU p95 | 168.3% | pending |
-| CPU peak | 210.8% | pending |
-| Data dir size (snapshot + chain state) | +0.00 GB over the window | pending |
+| RSS p50 | 4.25 GB | 1.84 GB |
+| RSS p95 | 4.87 GB | 1.85 GB |
+| RSS peak | 5.16 GB | 1.85 GB |
+| CPU p50 | 7.5% | 0.4% |
+| CPU p95 | 168.3% | 4.2% |
+| CPU peak | 210.8% | 15.4% |
+| Data dir size (snapshot + chain state) | +0.00 GB over the window | not captured in run dir |
 
 ## Honest limits
 
@@ -107,9 +112,12 @@ See [scripts/bench/README.md § Honest limits](../scripts/bench/README.md#honest
 - Calibration-only; mainnet numbers would add confounds the harness cannot control for.
 - One operator (provider 56). A different operator with a different number of data sets and a different wallet balance will see different absolute numbers.
 - One window per backend. Day-to-day calibration variability is real; see the per-hour breakdown in `proverate.json` for intra-window noise.
-- We swap the backend by stopping one and starting the other on the same host, sharing the Yugabyte database and PDP data set state. A production operator typically runs one backend at a time anyway, so this is the operator-realistic shape, but a cold cache on the just-started backend is visible in the first few minutes (handled by curioburst `-warmup 3`).
+- The backend swap is not side-by-side. Lantern and Lotus run in different windows, and the Lotus window is shorter, so compare shape more than raw wall-clock totals.
+- The hardware is asymmetric. Lantern ran on the node2 Xeon box. Lotus ran on the mini M5 Pro, and the chain RPC itself was cross-host over the LAN.
+- The LAN hop between skiff and Lotus adds about 1-3 ms of RTT, which is small but not zero.
+- Lotus took about 17 hours of operator time to get to a clean captured run, across 3 docker crash attempts, 1 CPU ISA mismatch on the prebuilt binary, and a build-from-source path that needed pkg-config, libhwloc, and libOpenCL fixes before it would even boot.
+- The Lotus run dir is captured, but it still lacks `footprint.csv`. The footprint row above is a live spot sample from the daemon, not a benchmark-window CSV.
 - Forest is retired from the public framing for this milestone. The report is Lotus-first because that is the actual comparison the product story needs.
-- The current workspace snapshot only contains the completed Lantern run. The Lotus side still needs a captured run dir before this can be published as a fully populated comparison.
 
 ## How to challenge these numbers
 
@@ -125,4 +133,4 @@ Submit your run dirs in a GitHub issue; we'll try to reproduce and update this p
 
 - Draft assembled on 2026-12-04 from the completed Lantern run on node2.
 - Lotus reframing corrected from the earlier Forest draft.
-- Public publish step waits on the missing Lotus capture unless Nicklas decides to publish the Lantern-only draft first.
+- Lotus run captured on 2026-12-05 from the mini-backed Lotus window and copied into `docs/bench-runs/`.
