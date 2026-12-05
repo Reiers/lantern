@@ -1,0 +1,221 @@
+{
+  "window_hours": 4,
+  "generated_at": "2026-12-04T01:47:53Z",
+  "from_address_filter": "0xd44e13E90f36ad26B5E2B7922c5100e673Ee4Bee",
+  "totals": {
+    "sent": 201,
+    "confirmed": 97,
+    "reverted": 60,
+    "unbroadcast": 0,
+    "pending": 44
+  },
+  "by_send_reason": {
+    "pdp-create-and-add": {
+      "sent": 4,
+      "confirmed": 4,
+      "reverted": 0
+    },
+    "pdp-terminate-data-set": {
+      "sent": 7,
+      "confirmed": 7,
+      "reverted": 0
+    },
+    "pdp-addpieces": {
+      "sent": 16,
+      "confirmed": 16,
+      "reverted": 0
+    },
+    "pdp-proving-init": {
+      "sent": 4,
+      "confirmed": 4,
+      "reverted": 0
+    },
+    "pdp-terminate-service": {
+      "sent": 8,
+      "confirmed": 8,
+      "reverted": 0
+    },
+    "pdp-proving-period": {
+      "sent": 44,
+      "confirmed": 44,
+      "reverted": 0
+    },
+    "pdp-mkdataset": {
+      "sent": 4,
+      "confirmed": 4,
+      "reverted": 0
+    },
+    "settleRail": {
+      "sent": 67,
+      "confirmed": 7,
+      "reverted": 60
+    },
+    "pdp-cleanup-pieces": {
+      "sent": 3,
+      "confirmed": 3,
+      "reverted": 0
+    },
+    "pdp-prove": {
+      "sent": 44,
+      "confirmed": 0,
+      "reverted": 0
+    }
+  },
+  "by_cause": {
+    "confirmed": 60
+  },
+  "by_hour": [
+    {
+      "hour": "2026-12-03T21:00:00Z",
+      "sent": 29,
+      "confirmed": 11,
+      "reverted": 15
+    },
+    {
+      "hour": "2026-12-03T22:00:00Z",
+      "sent": 59,
+      "confirmed": 28,
+      "reverted": 15
+    },
+    {
+      "hour": "2026-12-03T23:00:00Z",
+      "sent": 42,
+      "confirmed": 21,
+      "reverted": 15
+    },
+    {
+      "hour": "2026-12-04T00:00:00Z",
+      "sent": 61,
+      "confirmed": 30,
+      "reverted": 15
+    },
+    {
+      "hour": "2026-12-04T01:00:00Z",
+      "sent": 10,
+      "confirmed": 7,
+      "reverted": 0
+    }
+  ],
+  "sample_reverts": [
+    {
+      "tx": "0x25828bdba89119e804678e54697e51957fb59c5e47e41aff25dadad22786c167",
+      "at": "2026-12-04T00:55:23Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0xe5b0debb68508c3549a13979c7d9bbd68e55dbc36c7bf0b32c117bafad2d096e",
+      "at": "2026-12-04T00:55:14Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x7501ecaa6abe5c34fdcf9672088b0b9932c2d41bad78cf48d6fcbc3c9c8347fd",
+      "at": "2026-12-04T00:55:04Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x090ba24c060be11c1fbcd940990460dfcca61d8b27ba2028cc867b4391e7f52d",
+      "at": "2026-12-04T00:54:57Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0xcd0c8f42af98e964016905063a37d47d3e94fc10351ee7135d0bb99384fd21e0",
+      "at": "2026-12-04T00:54:46Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x0a2c6a717e4189f5ef6b40f8a6560e4b07c53f3a15c01921ec0167278d8590f7",
+      "at": "2026-12-04T00:54:35Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x4870f2207bdda1d3f868c495759c677798b3bd887d70b0669361c2f4362184f0",
+      "at": "2026-12-04T00:54:25Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0xde91bc682a2b5387da69933ecf0d9fa2c2bbc88bceb387b48372411e19921a3e",
+      "at": "2026-12-04T00:54:14Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0xff267e01a0e4adcee20f001786803c99f034ef8ed72eeb454e9108d31ed82f0a",
+      "at": "2026-12-04T00:54:05Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x991dd7a251dfac30562bb1d3b533f42e3e80b97dddad54c6754c8920a15287f9",
+      "at": "2026-12-04T00:53:47Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x129710ea943159a6119d34b1f50881a75993a5ba084517cafe867c11087fffdc",
+      "at": "2026-12-04T00:53:38Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x36f6f14a5e2ec71186072e9b3d7cd482bf4a6a9369c39c2db6815fe7b1686535",
+      "at": "2026-12-04T00:53:27Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x0f97404a3038ebe68e3feadc766910f490b95d396bebd919ffedffc9fe89ff1b",
+      "at": "2026-12-04T00:53:16Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x127132cac377443f9b07ee0fc832d88d666e636b4973d0df091da62960193119",
+      "at": "2026-12-04T00:53:06Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0xfe50f51d7d8c3608799f9735ded577d92677ddd1909a8d88559c7c7078eaf66e",
+      "at": "2026-12-04T00:52:54Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x8660fa5869e6944cb2ccfb15638b366f318f43df2f3a18f6d641b03876e9a056",
+      "at": "2026-12-03T23:55:19Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0xb0728b53e98678865e6c2ce5702706a2be4f68f4cab3e036523211206360ef50",
+      "at": "2026-12-03T23:55:07Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0xb28eff12ee0e7552effc944b2048a534d20f7f0f65de2c6a39d26bd1c41affb5",
+      "at": "2026-12-03T23:54:56Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0x68c3492129e5e02ce35daa0eadf63a9b8d3a5da46c8a6b5ba8a6e2aeee0f7c5a",
+      "at": "2026-12-03T23:54:45Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    },
+    {
+      "tx": "0xe1187509a4e59f32ea1d48bbfb3921b8cf6f8834f25aa23bc79e8831bc621ebb",
+      "at": "2026-12-03T23:54:35Z",
+      "reason": "confirmed",
+      "send_reason": "settleRail"
+    }
+  ]
+}
