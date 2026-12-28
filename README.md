@@ -22,6 +22,16 @@
 
   Website: **[golantern.io](https://golantern.io)** · Source: **[github.com/Reiers/lantern](https://github.com/Reiers/lantern)**
 
+  ### 🔦 Storage providers: we are paying for test reports
+
+  **v1.10.2 is a testing release.** Run it as your chain node, tell us what
+  happened, and we will pay you **300 FIL** for a written report, whether it
+  worked or not. Negative results are worth the same as positive ones.
+
+  **[Read the guide and sign up →](https://golantern.io/test/)**
+
+  Results land in the open at **[FINDINGS-M4.md](FINDINGS-M4.md)**.
+
 </div>
 
 ---
@@ -40,7 +50,7 @@ Lantern is a pure-Go Filecoin node. **~40 MB binary, zero CGo, no `filecoin-ffi`
 
 > **🚧 Lantern is undergoing a major expansion.** It began as a light client; it is growing into a full node you can run on a Mac mini — snapshot-free boot, tunable single-digit-GB on-disk footprint, and pure-Go block validation with **no Rust**. See [the Full Node epic (#87)](https://github.com/Reiers/lantern/issues/87). The Light and PDP tiers are production-shape today; the Full tier is landing tier by tier.
 
-**Current release:** [latest release](https://github.com/Reiers/lantern/releases/latest) (mainnet + calibration; changes in [CHANGELOG.md](CHANGELOG.md)). **Operators:** build from source with [BUILD.md](BUILD.md), then run Lantern as the chain node for stock Curio-PDP with [RUN-PDP.md](RUN-PDP.md). **In production today** as the chain backend embedded in [Curio Core](https://curiocore.io) (which ran a full PDP hot-storage flow on Filecoin **mainnet** end-to-end on Lantern) and as a secondary node on the mainnet SP `f03678816` (sp.reiers.io).
+**Current release:** [latest release](https://github.com/Reiers/lantern/releases/latest) (mainnet + calibration; changes in [CHANGELOG.md](CHANGELOG.md), known limitations in [KNOWN-ISSUES.md](KNOWN-ISSUES.md)). **Operators:** build from source with [BUILD.md](BUILD.md), then run Lantern as the chain node for stock Curio-PDP with [RUN-PDP.md](RUN-PDP.md). **In production today** as the chain backend embedded in [Curio Core](https://curiocore.io) (which ran a full PDP hot-storage flow on Filecoin **mainnet** end-to-end on Lantern) and as a secondary node on the mainnet SP `f03678816` (sp.reiers.io). **Independently verified** by an external operator who switched a running Curio-PDP deployment from Lotus to Lantern-only and reported it working end to end ([#191](https://github.com/Reiers/lantern/issues/191), [docs/VERIFICATION-M2.md](docs/VERIFICATION-M2.md)).
 
 ## What is Lantern?
 
@@ -283,26 +293,33 @@ What works today:
 - **Sync stays current with Lotus.** Lag = 0 epochs most of the time on mainnet. Gossipsub mesh tuned to Filecoin's exact wire format.
 - **Cold state queries in single seconds.** `StateMinerInfo` against a previously-unseen miner returns in 0.1–1.8s.
 - **Lotus-compatible JSON-RPC.** 71 / 71 of the Curio `FULLNODE_API` surface. Real Curio binaries bind transparently.
-- **`eth_*` surface.** `getBlockByNumber`, `getBalance`, `call`, `estimateGas`, `sendRawTransaction`, `getTransactionCount`, `getTransactionReceipt`, `feeHistory`, `newHeads` subscriptions. Works with wallets, dapps, and the FoC `synapse-sdk` stack.
+- **`eth_*` surface.** `getBlockByNumber`, `getBalance`, `call`, `estimateGas`, `sendRawTransaction`, `getTransactionCount`, `getTransactionReceipt`, `getLogs`, `feeHistory`, and `eth_subscribe` for both `newHeads` and `logs`. Works with wallets, dapps, and the FoC `synapse-sdk` stack.
 - **Local FEVM `eth_call` — zero-Glif reads.** A pure-Go EVM interpreter executes contract reads against locally-verified state (no `filecoin-ffi`, no Rust). An adaptive prefetcher warms contract storage on each head advance and self-expands on misses. Proven on calibration: a 220-read sample served **100% locally, zero bridge fallback.**
 - **Embeddable `pkg/daemon`.** Mint an admin JWT in process, serve `/rpc/v1` inline. This is the API [Curio Core](https://curiocore.io) builds on.
-- **VM bridge as optional fallback.** FEVM reads and writes run locally by default; the bridge to an operator's own Forest/Lotus is kept as an automatic safety net during rollout and can be disabled. The remaining work to retire it entirely for *writing* providers is block-availability hardening, tracked in [#45](https://github.com/Reiers/lantern/issues/45) / [#50](https://github.com/Reiers/lantern/issues/50).
+- **Bridge-off by default.** FEVM reads and writes run locally. The bridge to an operator's own Forest/Lotus remains available as an opt-in safety net, but stock Curio-PDP no longer needs it: parity was reached in v1.8.3 and the live soak that confirmed it is in [#104](https://github.com/Reiers/lantern/issues/104), with an independent operator reproducing it in [#191](https://github.com/Reiers/lantern/issues/191).
 - **Embedded operator dashboard.** Three-mode UI (client / SP / dev), follows OS dark-mode, served on the same listener as `/metrics`.
 
-Validated against a real `lotus v1.36` CLI binding to a live Lantern daemon on mainnet — every state read tested matched Glif byte-for-byte.
+Validated against a real `lotus` CLI binding to a live Lantern daemon on mainnet — every state read tested matched Glif byte-for-byte. The published benchmark in [docs/M3-BENCHMARK.md](docs/M3-BENCHMARK.md) compares the PDP chain path against **Lotus v1.39.1**, with the harness in `scripts/bench/` so any operator can re-run it and argue with the result.
+
+What is deliberately *not* finished is written down in **[KNOWN-ISSUES.md](KNOWN-ISSUES.md)** rather than left for you to discover.
 
 ### Used in production
 
 - **[Curio Core](https://github.com/Reiers/curio-core)** — beta Filecoin Onchain Cloud hot-storage provider. Lantern is the embedded chain backend. The full PDP hot-storage flow (SP registration → self-funded USDFC → payments → dataset → addPieces → live proving cycle) ran **end-to-end on Filecoin mainnet** from a single machine on Lantern (mainnet dataset #1311, provider 31); earlier calibration soak: 8 prove cycles + 5 on-chain USDFC settles. Lantern's `pkg/daemon` is what makes this single-binary deployment possible.
 - **`f03678816` / sp.reiers.io** — mainnet Storage Provider running Lantern as a secondary chain node next to Lotus. Curio polls Lantern every ~5s as failover.
 - **`https://gateway.lantern.reiers.io`** — public Lantern-backed HTTP IPLD-block gateway. Live since 2026-05-22.
+- **Independent operator verification** — calibration provider 32 ("Mongo2Stor Calibnet"), 24 cores and 512 GB in an LXC container on Ubuntu 22.04, switched an existing native Curio-PDP deployment from Lotus to **Lantern-only** and reported it working end to end ([#191](https://github.com/Reiers/lantern/issues/191)). Their friction points became [#189](https://github.com/Reiers/lantern/issues/189), [#190](https://github.com/Reiers/lantern/issues/190) and [#196](https://github.com/Reiers/lantern/issues/196), all fixed in v1.10.1.
 
 ### Release history (condensed)
 
-Releases after v1.8.4 (v1.8.5, v1.9.x, v1.10.x and later) are described in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/Reiers/lantern/releases).
+Full detail in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/Reiers/lantern/releases).
 
 | Release | What landed |
 |---|---|
+| **v1.10.2** | **Testing release for the storage-provider field trial.** Full dependency security update: reachable vulnerabilities went 20 to 1, the toolchain moved to **Go 1.26.12**, and published binaries are no longer built in a stale container ([#202](https://github.com/Reiers/lantern/issues/202)). Raw transaction parsing now rejects malleated signatures and non-minimal integer encodings ([#203](https://github.com/Reiers/lantern/issues/203)). `eth_estimateGas` survives the FEVM burn and pay precompiles, so late proofs and `settleRail` reverts are caught before broadcast instead of burning gas ([#199](https://github.com/Reiers/lantern/issues/199)). `eth_getLogs` returns a transaction hash you can actually look up ([#182](https://github.com/Reiers/lantern/issues/182)). New [KNOWN-ISSUES.md](KNOWN-ISSUES.md). |
+| v1.10.1 | **The release that fixed "slow (55s behind)" and the late proofs that followed from it** ([#196](https://github.com/Reiers/lantern/issues/196)): go-jsonrpc v0.10.1 swallowed websocket pings, so every idle connection died 30s later and took its in-flight `eth_call`s with it — the cause of every `i/o timeout` Curio logged. Same release grows the head to the full multi-block tipset. Header backfill for Curio's StorageGCMark ([#190](https://github.com/Reiers/lantern/issues/190)), network-aware wallet balance ([#181](https://github.com/Reiers/lantern/issues/181)), `eth_estimateGas` executes the call and reports reverts ([#195](https://github.com/Reiers/lantern/issues/195)). |
+| v1.10.0 | **NV29 Solstice** (actors v19) — older versions report every FEVM contract as "no code" after the upgrade, so this one is mandatory ([#172](https://github.com/Reiers/lantern/issues/172)). **Byte-reproducible releases** ([#174](https://github.com/Reiers/lantern/issues/174)): builds run in a pinned container on amd64 and arm64 and refuse to publish unless identical; verify any tag with `scripts/repro-build.sh`. **Operator-aware bootstrap quorum** ([#176](https://github.com/Reiers/lantern/issues/176)) after we found two "independent" sources were the same infrastructure. Full FEVM opcode table, persistent eth transaction index, receipts with logs. |
+| v1.9.x | Snapshot-free calibration dress rehearsal and the 24h bridge-off PDP soak that became the acceptance evidence for the PDP tier ([#104](https://github.com/Reiers/lantern/issues/104)). |
 | v1.8.4 | **Fix: standalone `lantern daemon` Bitswap couldn't fetch cold blocks**: it negotiated the IPFS-default protocol instead of Filecoin's `/chain/...` prefix, so the swarm served zero blocks and the gateway carried the whole cold tail ([#50](https://github.com/Reiers/lantern/issues/50)). Now Bitswap serves cold state blocks from the mainnet swarm. Plus a live Bitswap detail panel on the dashboard dev page. |
 | v1.8.3 | **Bridge-off RPC parity for stock Curio** ([#76](https://github.com/Reiers/lantern/issues/76)). Local `eth_getLogs` ([#73](https://github.com/Reiers/lantern/issues/73)), `eth_getCode` ([#74](https://github.com/Reiers/lantern/issues/74)), `eth_getStorageAt`/`eth_getBlockByHash` ([#75](https://github.com/Reiers/lantern/issues/75)); mpool pending→confirm→rebroadcast ([#47](https://github.com/Reiers/lantern/issues/47)); message/receipt block availability ([#50](https://github.com/Reiers/lantern/issues/50)); gossip-aware ChainHead poll skip ([#71](https://github.com/Reiers/lantern/issues/71)). The PDP read+write+event hot path now runs with **no `--vm-bridge-rpc`** and zero Glif — what upstream's PDP-only Curio build ("maxboom") needs. |
 | v1.8.2 | **Built-in FEVM warm-set** ([#69](https://github.com/Reiers/lantern/issues/69)). Per-network default warm-set (PDPVerifier, FWSS, ServiceProviderRegistry, USDFC) merged with consumer-supplied addresses, so the zero-Glif read path works for **any** Lotus-API consumer with no wiring. |
