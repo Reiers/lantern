@@ -169,7 +169,7 @@ jobs:
             ## Binaries
 
             Built `CGO_ENABLED=0 -trimpath` inside a digest-pinned
-            `golang:1.26.4` container, on both an amd64 and an arm64 host;
+            `golang:1.26.12` container, on both an amd64 and an arm64 host;
             the release is only published if both builds are byte-identical.
             Verify a download with `sha256sum -c lantern-<os>-<arch>.sha256`
             and reproduce it from source with:

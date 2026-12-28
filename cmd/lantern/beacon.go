@@ -125,7 +125,7 @@ func cmdBeacon(args []string) error {
 	// in the Filecoin swarm and the routing table evicts every peer
 	// that fails the handshake.
 	dhtPrefix := protocol.ID(fmt.Sprintf("/fil/kad/%s", network.NetworkName()))
-	kdht, err := dht.New(ctx, host.H,
+	kdht, err := dht.New(host.H,
 		dht.Mode(dht.ModeServer),
 		dht.ProtocolPrefix(dhtPrefix),
 	)

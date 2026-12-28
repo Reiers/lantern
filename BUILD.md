@@ -126,7 +126,7 @@ Lantern releases from v1.10.1 on are byte-reproducible with a pinned container t
 ./scripts/repro-build.sh "$TAG" linux/amd64          # or linux/arm64, darwin/arm64; omit for all
 ```
 
-It clones the tag, builds it in the pinned `golang:1.26.4` image with a fixed module cache path, and compares the result with the published `.sha256`. The last line per target says `MATCH` (exit code 0) or reports the mismatch (exit code 1). Details, and what this does and does not prove: [docs/REPRODUCIBLE-BUILDS.md](docs/REPRODUCIBLE-BUILDS.md).
+It clones the tag, builds it in the pinned `golang:1.26.12` image with a fixed module cache path, and compares the result with the published `.sha256`. The last line per target says `MATCH` (exit code 0) or reports the mismatch (exit code 1). Details, and what this does and does not prove: [docs/REPRODUCIBLE-BUILDS.md](docs/REPRODUCIBLE-BUILDS.md).
 
 Why not compare the `go build` from step 4? `-trimpath` does not strip some assembler include paths, so the module cache path (for example `~/go/pkg/mod`) lands in the binary and changes the bytes even though `go version -m` looks identical. The container fixes that path.
 
