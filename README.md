@@ -12,7 +12,7 @@
   [![CI](https://github.com/Reiers/lantern/actions/workflows/ci.yml/badge.svg)](https://github.com/Reiers/lantern/actions/workflows/ci.yml)
   [![License: Apache 2.0 OR MIT](https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg)](#license)
   [![Latest release](https://img.shields.io/github/v/release/Reiers/lantern?label=release&color=0090ff)](https://github.com/Reiers/lantern/releases/latest)
-  [![Go toolchain 1.26.4](https://img.shields.io/badge/go-1.26.4-00ADD8.svg)](BUILD.md)
+  [![Go toolchain 1.26.12](https://img.shields.io/badge/go-1.26.12-00ADD8.svg)](BUILD.md)
 
   **One line to install:**
 
@@ -199,7 +199,7 @@ For everything else - wallet, balance queries, miner info, market deals, deal st
 
 ## Building from source
 
-**Go 1.26.4, no CGo, no filecoin-ffi.** The full walkthrough (Go install without sudo, release tag checkout, the exact release build flags, verification, timings) is in **[BUILD.md](BUILD.md)**. Running Lantern as the chain node for a stock Curio-PDP provider is in **[RUN-PDP.md](RUN-PDP.md)**.
+**Go 1.26.12, no CGo, no filecoin-ffi.** The full walkthrough (Go install without sudo, release tag checkout, the exact release build flags, verification, timings) is in **[BUILD.md](BUILD.md)**. Running Lantern as the chain node for a stock Curio-PDP provider is in **[RUN-PDP.md](RUN-PDP.md)**.
 
 ```sh
 git clone https://github.com/Reiers/lantern.git

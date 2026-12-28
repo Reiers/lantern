@@ -24,10 +24,10 @@ set -euo pipefail
 # Pinned recipe. Changing anything in this block changes the output bytes,
 # so treat it as a release-engineering change and bump it in its own PR.
 # ---------------------------------------------------------------------------
-# golang:1.26.4 multi-arch index (linux/amd64, linux/arm64, ...). Pinned by
+# golang:1.26.12 multi-arch index (linux/amd64, linux/arm64, ...). Pinned by
 # digest so a re-pushed tag can not silently change the toolchain.
-DEFAULT_IMAGE="golang:1.26.4@sha256:f96cc555eb8db430159a3aa6797cd5bae561945b7b0fe7d0e284c63a3b291609"
-GO_VERSION_EXPECTED="go1.26.4"
+DEFAULT_IMAGE="golang:1.26.12@sha256:32e4116251cf38ec753a68834050bf4c973d3fd6678ffc02a0d932d1bcd4b0f3"
+GO_VERSION_EXPECTED="go1.26.12"
 # GOPATH (and therefore GOMODCACHE) inside the container. It MUST be a fixed
 # absolute path: -trimpath does not rewrite assembler #include paths that
 # point outside the including package's directory, and

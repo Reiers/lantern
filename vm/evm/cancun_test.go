@@ -517,7 +517,7 @@ func TestPrecompiles(t *testing.T) {
 		{0x04, abc, "616263"},
 	}
 	for _, c := range cases {
-		out, ok, err := ip.callPrecompile(Address{19: c.a}, c.in)
+		out, ok, err := ip.callPrecompile(Address{19: c.a}, c.in, CALL)
 		if err != nil || !ok {
 			t.Fatalf("precompile %d: ok=%v err=%v", c.a, ok, err)
 		}
@@ -527,7 +527,7 @@ func TestPrecompiles(t *testing.T) {
 	}
 	// ecrecover (go-ethereum precompile test vector).
 	in, _ := hex.DecodeString("38d18acb67d25c8bb9942764b62f18e17054f66a817bd4295423adf9ed98873e000000000000000000000000000000000000000000000000000000000000001b38d18acb67d25c8bb9942764b62f18e17054f66a817bd4295423adf9ed98873e789d1dd423d25f0772d2748d60f7e4b81bb14d086eba8e8e8efb6dcff8a4ae02")
-	out, ok, err := ip.callPrecompile(Address{19: 0x01}, in)
+	out, ok, err := ip.callPrecompile(Address{19: 0x01}, in, CALL)
 	if err != nil || !ok {
 		t.Fatalf("ecrecover: ok=%v err=%v", ok, err)
 	}
@@ -537,14 +537,14 @@ func TestPrecompiles(t *testing.T) {
 	// Bad v -> empty output, still success (FEVM ec_recover never fails).
 	bad := append([]byte(nil), in...)
 	bad[63] = 29
-	out, ok, err = ip.callPrecompile(Address{19: 0x01}, bad)
+	out, ok, err = ip.callPrecompile(Address{19: 0x01}, bad, CALL)
 	if err != nil || !ok || len(out) != 0 {
 		t.Errorf("ecrecover bad v: out=%x ok=%v err=%v", out, ok, err)
 	}
 	// Not implemented locally -> fault (never the empty success an
 	// absent actor would give).
 	for _, a := range []Address{{19: 0x05}, {19: 0x08}, {0: 0xfe, 19: 0x01}, p256VerifyAddress} {
-		if _, _, err := ip.callPrecompile(a, nil); !errors.Is(err, ErrUnsupported) {
+		if _, _, err := ip.callPrecompile(a, nil, CALL); !errors.Is(err, ErrUnsupported) {
 			t.Errorf("precompile %x: want ErrUnsupported, got %v", a, err)
 		}
 	}

@@ -143,6 +143,9 @@ func ParseSignedEIP1559(data []byte) (*Eth1559Tx, error) {
 	if !v.Equals(big.NewInt(0)) && !v.Equals(big.NewInt(1)) {
 		return nil, fmt.Errorf("ethtx: EIP-1559 v must be 0 or 1")
 	}
+	if err := validateSignatureValues(r, s); err != nil {
+		return nil, err
+	}
 
 	return &Eth1559Tx{
 		ChainID:              chainID,
@@ -384,6 +387,11 @@ func rlpBytes(v interface{}) ([]byte, error) {
 	return b, nil
 }
 
+// rlpUint64 reads a minimally encoded unsigned RLP integer.
+//
+// Decoding into a uint64 and rejecting anything longer than 8 bytes means
+// there is no signed wrap here, unlike the int64 overflow lotus fixed in
+// #14029.
 func rlpUint64(v interface{}) (uint64, error) {
 	b, err := rlpBytes(v)
 	if err != nil {
@@ -392,6 +400,9 @@ func rlpUint64(v interface{}) (uint64, error) {
 	if len(b) > 8 {
 		return 0, fmt.Errorf("integer is %d bytes, too large for uint64", len(b))
 	}
+	if err := requireMinimalInt(b); err != nil {
+		return 0, err
+	}
 	var out uint64
 	for _, x := range b {
 		out = (out << 8) | uint64(x)
@@ -399,6 +410,24 @@ func rlpUint64(v interface{}) (uint64, error) {
 	return out, nil
 }
 
+// requireMinimalInt rejects a leading zero byte in an RLP integer field.
+//
+// RLP integers are minimally encoded, so a leading zero is a second
+// encoding of a value that already has one: 0x01 and 0x0001 both decode
+// to 1. Accepting both gives one transaction two valid raw encodings and
+// therefore two different hashes, and our eth transaction index and
+// sent-transaction records are keyed by that hash (lantern#203).
+func requireMinimalInt(b []byte) error {
+	if len(b) > 0 && b[0] == 0x00 {
+		return fmt.Errorf("non-minimal encoding with leading zeros")
+	}
+	return nil
+}
+
+// rlpBigInt reads a minimally encoded unsigned RLP integer of arbitrary
+// width. Every integer field of an EIP-1559 transaction, v, r and s
+// included, is minimally encoded, which is why they all come through
+// here (lotus parseEip1559Tx does the same with parseBigInt).
 func rlpBigInt(v interface{}) (big.Int, error) {
 	b, err := rlpBytes(v)
 	if err != nil {
@@ -407,9 +436,43 @@ func rlpBigInt(v interface{}) (big.Int, error) {
 	if len(b) == 0 {
 		return big.Zero(), nil
 	}
+	if err := requireMinimalInt(b); err != nil {
+		return big.Zero(), err
+	}
 	var m mathbig.Int
 	m.SetBytes(b)
 	return big.NewFromGo(&m), nil
+}
+
+// secp256k1N is the order of the secp256k1 curve; secp256k1HalfN is half
+// of it, the EIP-2 upper bound for a canonical s value.
+var (
+	secp256k1N, _  = new(mathbig.Int).SetString("fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141", 16)
+	secp256k1HalfN = new(mathbig.Int).Rsh(secp256k1N, 1)
+)
+
+// validateSignatureValues requires r and s to be canonical ECDSA values:
+// both in [1, N-1], and s at most N/2 as Ethereum has required since
+// EIP-2.
+//
+// ECDSA signatures are malleable. For any valid (r, s), the pair
+// (r, N-s) with the recovery bit flipped is also valid over the same
+// payload and recovers the same sender, but re-encodes to different
+// bytes and so to a different transaction hash. Without this check a
+// third party can take a pending transaction, reissue it in its
+// malleated form, and have it land under a hash its sender is not
+// watching (lantern#203, mirroring lotus#13918).
+//
+// This applies to newly parsed raw transactions only. Signatures already
+// on chain are never re-validated.
+func validateSignatureValues(r, s big.Int) error {
+	if r.Sign() < 1 || r.Int.Cmp(secp256k1N) >= 0 {
+		return fmt.Errorf("ethtx: signature r value out of range")
+	}
+	if s.Sign() < 1 || s.Int.Cmp(secp256k1HalfN) > 0 {
+		return fmt.Errorf("ethtx: signature s value out of range; a canonical (low) s per EIP-2 is required")
+	}
+	return nil
 }
 
 func rlpEthAddr(v interface{}) (*[20]byte, error) {

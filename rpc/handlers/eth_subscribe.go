@@ -177,7 +177,7 @@ func (c *ChainAPI) EthSubscribe(ctx context.Context, params jsonrpc.RawParams) (
 	case "syncing":
 		return "", xerrors.New("eth_subscribe(syncing): not yet supported by Lantern V1")
 	default:
-		return "", xerrors.Errorf("eth_subscribe: unsupported event type %q (supported: newHeads)", eventType)
+		return "", xerrors.Errorf("eth_subscribe: unsupported event type %q (supported: newHeads, logs)", eventType)
 	}
 }
 

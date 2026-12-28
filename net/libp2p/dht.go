@@ -152,7 +152,7 @@ func (h *Host) EnableDHT(ctx context.Context, opts DHTOptions) error {
 	// handshake. Verified against a live Lotus NetPeerInfo on mainnet:
 	// Filecoin nodes advertise /fil/kad/testnetnet/kad/1.0.0.
 	prefix := protocol.ID(fmt.Sprintf("/fil/kad/%s", opts.NetworkName))
-	d, err := dht.New(ctx, h.H,
+	d, err := dht.New(h.H,
 		dht.Mode(dht.ModeClient),
 		dht.ProtocolPrefix(prefix),
 	)
