@@ -1,0 +1,80 @@
+{
+  "window_hours": 2,
+  "generated_at": "2026-12-05T01:00:41Z",
+  "from_address_filter": "0xd44e13E90f36ad26B5E2B7922c5100e673Ee4Bee",
+  "totals": {
+    "sent": 64,
+    "confirmed": 45,
+    "reverted": 0,
+    "unbroadcast": 0,
+    "pending": 19
+  },
+  "by_send_reason": {
+    "pdp-terminate-data-set": {
+      "sent": 2,
+      "confirmed": 2,
+      "reverted": 0
+    },
+    "pdp-create-and-add": {
+      "sent": 2,
+      "confirmed": 2,
+      "reverted": 0
+    },
+    "pdp-addpieces": {
+      "sent": 8,
+      "confirmed": 8,
+      "reverted": 0
+    },
+    "pdp-proving-init": {
+      "sent": 2,
+      "confirmed": 2,
+      "reverted": 0
+    },
+    "pdp-terminate-service": {
+      "sent": 4,
+      "confirmed": 4,
+      "reverted": 0
+    },
+    "pdp-proving-period": {
+      "sent": 19,
+      "confirmed": 19,
+      "reverted": 0
+    },
+    "pdp-mkdataset": {
+      "sent": 2,
+      "confirmed": 2,
+      "reverted": 0
+    },
+    "settleRail": {
+      "sent": 5,
+      "confirmed": 5,
+      "reverted": 0
+    },
+    "pdp-cleanup-pieces": {
+      "sent": 1,
+      "confirmed": 1,
+      "reverted": 0
+    },
+    "pdp-prove": {
+      "sent": 19,
+      "confirmed": 0,
+      "reverted": 0
+    }
+  },
+  "by_cause": {},
+  "by_hour": [
+    {
+      "hour": "2026-12-04T23:00:00Z",
+      "sent": 18,
+      "confirmed": 15,
+      "reverted": 0
+    },
+    {
+      "hour": "2026-12-05T00:00:00Z",
+      "sent": 46,
+      "confirmed": 30,
+      "reverted": 0
+    }
+  ],
+  "sample_reverts": []
+}
