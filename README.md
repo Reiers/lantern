@@ -52,6 +52,13 @@ Lantern is a pure-Go Filecoin node. **~40 MB binary, zero CGo, no `filecoin-ffi`
 
 **Current release:** [latest release](https://github.com/Reiers/lantern/releases/latest) (mainnet + calibration; changes in [CHANGELOG.md](CHANGELOG.md), known limitations in [KNOWN-ISSUES.md](KNOWN-ISSUES.md)). **Operators:** build from source with [BUILD.md](BUILD.md), then run Lantern as the chain node for stock Curio-PDP with [RUN-PDP.md](RUN-PDP.md). **In production today** as the chain backend embedded in [Curio Core](https://curiocore.io) (which ran a full PDP hot-storage flow on Filecoin **mainnet** end-to-end on Lantern) and as a secondary node on the mainnet SP `f03678816` (sp.reiers.io). **Independently verified** by an external operator who switched a running Curio-PDP deployment from Lotus to Lantern-only and reported it working end to end ([#191](https://github.com/Reiers/lantern/issues/191), [docs/VERIFICATION-M2.md](docs/VERIFICATION-M2.md)).
 
+> **Lantern is a publicly funded R&D project**, built under a Filecoin
+> [ProPGF](https://github.com/filecoin-project/devgrants) grant. It is research:
+> the goal is to find out whether a pure-Go Filecoin node is genuinely practical
+> for storage providers, and to publish the answer either way. It is not a
+> product, and nobody is trying to sell you anything. If it ever becomes a
+> product, that comes after this work, not during it.
+
 ## What is Lantern?
 
 Most people who use Filecoin today rely on a remote provider (Glif, Ankr, web wallets) to tell them what's on chain. That works, but it's trust-by-handshake — the provider sees every query, knows every balance, and could in theory show you the wrong data.
