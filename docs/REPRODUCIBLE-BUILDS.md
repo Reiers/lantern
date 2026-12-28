@@ -72,7 +72,7 @@ truth; this is a summary):
 - **Toolchain:** `golang:1.26.12` container, pinned by multi-arch index digest
   `sha256:f96cc555eb8db430159a3aa6797cd5bae561945b7b0fe7d0e284c63a3b291609`.
   `GOTOOLCHAIN=local`, and the script aborts if `go env GOVERSION` is not
-  `go1.26.4`, so the toolchain can never auto-switch.
+  `go1.26.12`, so the toolchain can never auto-switch.
 - **Source:** a fresh `git clone` of the tagged commit, mounted read-only at
   `/src`. Building from a fresh clone keeps `vcs.modified=false` in the
   embedded build info no matter what is lying around in your working tree.
@@ -145,7 +145,7 @@ Guaranteed (for releases built with this recipe):
 Not guaranteed:
 
 - **A plain `go build` outside the container.** It will match only if you
-  reproduce every input, most importantly Go 1.26.4 exactly and
+  reproduce every input, most importantly Go 1.26.12 exactly and
   `GOMODCACHE=/go/pkg/mod`. Your usual `~/go/pkg/mod` gives different bytes
   (see above). The container is the supported path.
 - **Other Go versions.** Any other toolchain, including other 1.26.x patch
@@ -156,7 +156,7 @@ Not guaranteed:
   binary was built from the tagged source with the pinned
   `golang:1.26.12` image. It does not prove that image (or the Go
   distribution inside it) is honest. You can rebuild with a toolchain you
-  trust more via `--image`; it must still be exactly Go 1.26.4.
+  trust more via `--image`; it must still be exactly Go 1.26.12.
 - **The source tarball across git versions.** `git archive --format=tar.gz`
   is deterministic for a given commit and git version; a very different
   git may compress differently. The tarball is a convenience, not part of
@@ -177,7 +177,7 @@ a different SHA-256 than the published assets. Example for v1.10.0
 clean ubuntu:24.04 container with `/root/go/pkg/mod`
 `d5c0660850790547d29d2e00c87909a1afbdf8030196e984720aeb0622521cf3`.
 
-For releases built with Go 1.26.4 by that workflow (v1.9.0 through
+For releases built with Go 1.26.12 by that workflow (v1.9.0 through
 v1.10.0, including their release candidates) you can still reproduce the
 published bytes by recreating the runner path inside the container:
 
@@ -188,7 +188,7 @@ published bytes by recreating the runner path inside the container:
 
 This was done for v1.10.0 and all three binaries matched. v1.9.0 to
 v1.9.2 and the v1.10.0 release candidates used the same workflow and
-Go 1.26.4 and should match the same way, but have not been checked
+Go 1.26.12 and should match the same way, but have not been checked
 one by one. Releases
 before v1.9.0 used Go 1.25.x and are not covered by the pinned image;
 they have to be checked with the matching toolchain via `--image`, and

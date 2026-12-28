@@ -7,7 +7,7 @@ This guide takes a clean machine to a verified `lantern` binary. It needs no C c
 When you have a binary, continue with [RUN-PDP.md](RUN-PDP.md) to run it as the chain node for a stock Curio-PDP storage provider.
 
 - [1. Prerequisites](#1-prerequisites)
-- [2. Install Go 1.26.4](#2-install-go-1264)
+- [2. Install Go 1.26.12](#2-install-go-1264)
 - [3. Clone and check out a release tag](#3-clone-and-check-out-a-release-tag)
 - [4. Build](#4-build)
 - [5. Verify](#5-verify)
@@ -35,40 +35,40 @@ sudo apt-get update && sudo apt-get install -y git curl ca-certificates
 
 On macOS, `git` comes with the Xcode command line tools (`xcode-select --install`); `curl` is preinstalled.
 
-## 2. Install Go 1.26.4
+## 2. Install Go 1.26.12
 
-Release binaries are built with **Go 1.26.4** (see `GO_VERSION` in `.github/workflows/release.yml`). Use exactly this version if you want to compare your binary with the published one.
+Release binaries are built with **Go 1.26.12** (see `GO_VERSION` in `.github/workflows/release.yml`). Use exactly this version if you want to compare your binary with the published one.
 
 Pick the tarball for your platform:
 
 | Platform | Tarball |
 |---|---|
-| Linux x86_64 | `go1.26.4.linux-amd64.tar.gz` |
-| Linux arm64 | `go1.26.4.linux-arm64.tar.gz` |
-| macOS Apple silicon | `go1.26.4.darwin-arm64.tar.gz` |
-| macOS Intel | `go1.26.4.darwin-amd64.tar.gz` |
+| Linux x86_64 | `go1.26.12.linux-amd64.tar.gz` |
+| Linux arm64 | `go1.26.12.linux-arm64.tar.gz` |
+| macOS Apple silicon | `go1.26.12.darwin-arm64.tar.gz` |
+| macOS Intel | `go1.26.12.darwin-amd64.tar.gz` |
 
 **Without sudo** (installs into your home directory):
 
 ```sh
-GO_TARBALL=go1.26.4.linux-amd64.tar.gz      # pick yours from the table
+GO_TARBALL=go1.26.12.linux-amd64.tar.gz      # pick yours from the table
 mkdir -p "$HOME/.local"
 curl -fsSL "https://go.dev/dl/$GO_TARBALL" | tar -C "$HOME/.local" -xz
 export PATH="$HOME/.local/go/bin:$PATH"     # add this line to ~/.bashrc or ~/.zshrc
-go version                                   # go version go1.26.4 linux/amd64
+go version                                   # go version go1.26.12 linux/amd64
 ```
 
 **System-wide** (needs sudo):
 
 ```sh
-GO_TARBALL=go1.26.4.linux-amd64.tar.gz
+GO_TARBALL=go1.26.12.linux-amd64.tar.gz
 sudo rm -rf /usr/local/go
 curl -fsSL "https://go.dev/dl/$GO_TARBALL" | sudo tar -C /usr/local -xz
 export PATH="/usr/local/go/bin:$PATH"
 go version
 ```
 
-If you already have Go 1.21 or newer, `go` reads the `toolchain go1.26.4` line in `go.mod` and downloads 1.26.4 for you on the first build (unless `GOTOOLCHAIN=local` is set). Installing 1.26.4 directly is more predictable.
+If you already have Go 1.21 or newer, `go` reads the `toolchain go1.26.12` line in `go.mod` and downloads 1.26.12 for you on the first build (unless `GOTOOLCHAIN=local` is set). Installing 1.26.12 directly is more predictable.
 
 ## 3. Clone and check out a release tag
 
@@ -152,7 +152,7 @@ Measured on a clean `ubuntu:24.04` container on an 8-core / 16-thread Xeon E5-26
 | Step | Time |
 |---|---|
 | `apt-get install git curl ca-certificates` | 21 s |
-| Download and unpack Go 1.26.4 | 9 s |
+| Download and unpack Go 1.26.12 | 9 s |
 | `git clone` + checkout | 2 s |
 | `go build` (cold module and build cache) | 52 s |
 | **Total** | **about 85 s** |
@@ -176,7 +176,7 @@ To skip both building and the installer, download the release binary and its `.s
 | Symptom | Cause and fix |
 |---|---|
 | `go: command not found` | `PATH` does not include `$HOME/.local/go/bin` (or `/usr/local/go/bin`). Export it and open a new shell. |
-| `go: downloading go1.26.4` then a network error | An older Go tried to fetch the pinned toolchain. Install 1.26.4 directly (step 2) or allow access to `proxy.golang.org`. |
+| `go: downloading go1.26.12` then a network error | An older Go tried to fetch the pinned toolchain. Install 1.26.12 directly (step 2) or allow access to `proxy.golang.org`. |
 | `lantern version` prints `dev` | You built without `-ldflags "... -X main.versionTag=$TAG"`. Rebuild with the exact command in step 4. |
 | `go version -m` shows `vcs.modified=true` | The checkout has local changes. `git status`, then `git stash` or a fresh clone. |
 | `lantern daemon` exits with `no trust anchor` | Run `lantern init --network <net>` (or `lantern repair --network <net>`) with the same `LANTERN_HOME`. If the quorum fails, follow its printed hints or run `lantern doctor --network <net>` (step 7). |
