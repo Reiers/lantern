@@ -86,6 +86,43 @@ jobs:
             exit 1
           fi
 
+      # Vulnerability gate (#202). Operators run Lantern as the only
+      # chain node behind a public JSON-RPC endpoint, so a reachable CVE
+      # in a transitive dependency is our problem even when we never
+      # wrote the call. `-scan symbol` fails only on vulnerabilities our
+      # own code actually reaches, so an advisory in an unused corner of
+      # a dependency does not block the build.
+      #
+      # Known permanent exception: GO-2024-3218 (content censorship via
+      # Kademlia DHT abuse in go-libp2p-kad-dht) has no fixed version
+      # upstream. It is documented as accepted risk in KNOWN-ISSUES.md.
+      # Remove it from the allowlist the moment upstream ships a fix.
+      - name: govulncheck
+        run: |
+          set -e
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          allow="GO-2024-3218"
+          out="$(govulncheck -scan symbol ./... 2>&1 || true)"
+          printf '%s\n' "$out"
+          # govulncheck prints reachable vulnerabilities first and puts
+          # everything we merely depend on under "=== Informational".
+          # Only the first section should fail the build.
+          called="$(printf '%s\n' "$out" | sed '/=== Informational/,$d')"
+          found="$(printf '%s\n' "$called" | grep -oE 'GO-[0-9]{4}-[0-9]+' | sort -u || true)"
+          fail=0
+          for id in $found; do
+            case " $allow " in
+              *" $id "*) echo "allowed (no upstream fix): $id" ;;
+              *) echo "::error::reachable vulnerability: $id"; fail=1 ;;
+            esac
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo ""
+            echo "Bump the affected module, or add an allowlist entry with a reason."
+            exit 1
+          fi
+          echo "No reachable vulnerabilities outside the allowlist."
+
       # Dependency firewall (#24 / #131): the shipping `lantern` binary
       # must never transitively acquire the research/fvm module's WASM
       # runtime. wazero is the one dependency that is exclusively used

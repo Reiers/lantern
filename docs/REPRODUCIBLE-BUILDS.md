@@ -29,7 +29,7 @@ Output looks like:
 ```
 repro-build: tag      v1.x.y
 repro-build: commit   <40-hex commit of the tag>
-repro-build: image    golang:1.26.4@sha256:f96cc555...
+repro-build: image    golang:1.26.12@sha256:32e41162...
 repro-build: targets  linux/amd64
 lantern-linux-amd64    computed   <sha256>
                        published  <sha256>
@@ -69,7 +69,7 @@ to the source.
 Everything is in `scripts/repro-build.sh` (that file is the source of
 truth; this is a summary):
 
-- **Toolchain:** `golang:1.26.4` container, pinned by multi-arch index digest
+- **Toolchain:** `golang:1.26.12` container, pinned by multi-arch index digest
   `sha256:f96cc555eb8db430159a3aa6797cd5bae561945b7b0fe7d0e284c63a3b291609`.
   `GOTOOLCHAIN=local`, and the script aborts if `go env GOVERSION` is not
   `go1.26.4`, so the toolchain can never auto-switch.
@@ -154,7 +154,7 @@ Not guaranteed:
   `scripts/repro-build.sh` at that tag.
 - **Trust in the toolchain itself.** Reproducing the bytes shows the
   binary was built from the tagged source with the pinned
-  `golang:1.26.4` image. It does not prove that image (or the Go
+  `golang:1.26.12` image. It does not prove that image (or the Go
   distribution inside it) is honest. You can rebuild with a toolchain you
   trust more via `--image`; it must still be exactly Go 1.26.4.
 - **The source tarball across git versions.** `git archive --format=tar.gz`

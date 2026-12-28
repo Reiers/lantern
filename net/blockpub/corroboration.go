@@ -28,6 +28,7 @@ package blockpub
 import (
 	"bytes"
 	"sync"
+	"time"
 
 	abi "github.com/filecoin-project/go-state-types/abi"
 	"github.com/ipfs/go-cid"
@@ -186,6 +187,13 @@ func (corroTracer) RecvRPC(*pubsub.RPC)                     {}
 func (corroTracer) SendRPC(*pubsub.RPC, peer.ID)            {}
 func (corroTracer) DropRPC(*pubsub.RPC, peer.ID)            {}
 func (corroTracer) UndeliverableMessage(*pubsub.Message)    {}
+
+// Stream lifecycle and RPC-completion hooks added to pubsub.RawTracer in
+// go-libp2p-pubsub v0.19.0. Corroboration only counts message events, so
+// these are no-ops.
+func (corroTracer) OnNewOutboundStream(peer.ID, protocol.ID)             {}
+func (corroTracer) OnClosedOutboundStream(peer.ID)                       {}
+func (corroTracer) SendRPCCompleted(*pubsub.RPC, peer.ID, time.Duration) {}
 
 // CorroborationGate builds the head-adoption corroboration predicate the
 // ingestor consults before walking head onto a new tip (#80 part 2).
