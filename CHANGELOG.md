@@ -4,6 +4,58 @@ All notable changes to Lantern.
 
 ## Unreleased
 
+## v1.10.2 (2026-12-28)
+
+Testing release for the storage-provider field trial. See
+[KNOWN-ISSUES.md](KNOWN-ISSUES.md) for what is deliberately unfinished, and
+<https://golantern.io/test/> to take part.
+
+Built with **Go 1.26.12**, the same line Lotus and Curio build with.
+
+### Security
+
+- **Full dependency update (#202).** `govulncheck` reachable findings went from
+  20 to 1, unreached from 11 to 0. Release binaries were being built in a
+  `golang:1.26.4` container carrying six HTTP/2 defects in `net/http` while CI
+  already resolved to a patched Go; the release pin now moves with it.
+  `pion/dtls` v3.1.2 to v3.1.14 covers two client-authentication bypasses and a
+  peer-impersonation flaw. `go-libp2p` to v0.55.0, `grpc` to v1.83.2,
+  `golang.org/x/net` to v0.65.0, `quic-go` to v0.67.0, `webtransport-go` to
+  v0.14.0, `klauspost/compress` to v1.20.2, OpenTelemetry to v1.47.0,
+  `pion/stun` to v3.1.5. A `govulncheck` gate now runs in CI. GO-2024-3218 has
+  no upstream fix and is tracked openly in #204.
+- **Raw transaction hardening (#203).** `ParseSignedEIP1559` accepted two
+  different encodings of the same transaction: a malleated signature
+  `(r, N-s)` with the recovery bit flipped, and non-minimal RLP integers.
+  Either let a third party reissue a pending transaction under a hash its
+  sender is not watching. Now requires `r` in `[1, N-1]`, a low `s` per EIP-2,
+  and minimal encoding in every integer field.
+
+### Fixed
+
+- **`eth_estimateGas` survives the FEVM burn and pay precompiles (#199).**
+  `provePossession` burns its proof fee and `settleRail` pays its payees through
+  `call_actor`, before the code that reverts. Estimation faulted there and fell
+  back to a heuristic, so Curio broadcast transactions that reverted on chain and
+  burned gas. Scoped to plain value sends; every other shape still falls back.
+- **`eth_getLogs` transaction hash and index (#182).** A log from a transaction
+  submitted via `eth_sendRawTransaction` reported the message CID as its
+  `transactionHash`, which no eth client could look up. `transactionIndex` was
+  always `0x0`. Resolution is lazy, so unmatched receipts cost nothing.
+- **Installer no longer prints a `/dev/tty` error** when there is no terminal,
+  such as in a container, an LXC guest or CI.
+- **`eth_subscribe` lists `logs`** as a supported event type. It already worked.
+
+### Docs
+
+- New **KNOWN-ISSUES.md**: the heuristic-gas gap (#183) with a measured
+  comparison against Lotus, the #199 scope boundary, and the GO-2024-3218
+  rationale.
+- New **FINDINGS-M4.md**: the public field-trial log, including failed attempts
+  and providers who never replied.
+- README refreshed: release history through v1.10.2, external operator
+  verification, and the field-trial call to action.
+
 ## v1.10.1 (2026-11-02)
 
 Stock Curio-PDP runs with Lantern as its only chain node: no Lotus, no Forest, no RPC bridge. This release is the result of a maintainer dry run, a multi-day calibration soak serving third-party client data sets, and the first external operator run (#191), which switched an existing Curio-PDP provider from Lotus to Lantern. It also restores correct behaviour on both networks after the NV29 (Solstice) upgrade. Same code as v1.10.1-rc2.
