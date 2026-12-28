@@ -694,7 +694,7 @@ func (ip *interpreter) opCall(op OpCode) error {
 		if !value.IsZero() {
 			return fmt.Errorf("%w: CALL with value to precompile %x at pc %d is not modeled locally", ErrUnsupported, to, ip.pc)
 		}
-		ret, success, err = ip.callPrecompile(to, callInput)
+		ret, success, err = ip.callPrecompile(to, callInput, op)
 		if err != nil {
 			return err
 		}
