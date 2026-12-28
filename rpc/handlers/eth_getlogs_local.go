@@ -29,6 +29,7 @@ import (
 
 	"github.com/filecoin-project/go-address"
 	abi "github.com/filecoin-project/go-state-types/abi"
+	statecrypto "github.com/filecoin-project/go-state-types/crypto"
 	"github.com/ipfs/go-cid"
 	"golang.org/x/xerrors"
 
@@ -153,8 +154,14 @@ func (c *ChainAPI) localEthGetLogs(ctx context.Context, filterRaw any) (any, boo
 			if rec.EventsRoot == nil || !rec.EventsRoot.Defined() {
 				continue
 			}
-			txHash := EthHashFromCid(msgCIDs[idx])
-			emittedLogs, served := c.logsForReceipt(ctx, bg, *rec.EventsRoot, &f, txHash, blockHash, blockNumHex, &logIndex)
+			// #182: an eth tx's hash is the keccak of its signed
+			// envelope, not its message CID. Resolved lazily so a
+			// receipt whose events don't match the filter costs no
+			// message fetch.
+			mc := msgCIDs[idx]
+			txHash := func() string { return c.ethTxHashForMessage(ctx, bg, mc) }
+			txIndexHex := fmt.Sprintf("0x%x", idx)
+			emittedLogs, served := c.logsForReceipt(ctx, bg, *rec.EventsRoot, &f, txHash, txIndexHex, blockHash, blockNumHex, &logIndex)
 			if !served {
 				return nil, false, nil
 			}
@@ -170,12 +177,40 @@ func (c *ChainAPI) localEthGetLogs(ctx context.Context, filterRaw any) (any, boo
 // clients should chunk (ErrLocalRangeTooWide).
 const localGetLogsMaxRange = abi.ChainEpoch(20160)
 
+// ethTxHashForMessage returns the ETH transaction hash for a chain
+// message, mirroring lotus ethTxHashFromSignedMessage: a delegated
+// (EIP-1559 / legacy) signature hashes its rebuilt signed envelope,
+// everything else uses the message CID digest.
+//
+// Before #182 eth_getLogs always used the CID digest, so logs emitted by
+// an eth transaction carried a transactionHash that no eth client could
+// look up with eth_getTransactionByHash / eth_getTransactionReceipt.
+// Falls back to the CID digest whenever the body can't be fetched or
+// rebuilt, which is the pre-#182 behaviour and never worse.
+func (c *ChainAPI) ethTxHashForMessage(ctx context.Context, bg hamt.BlockGetter, mc cid.Cid) string {
+	sm, err := c.loadChainMsg(ctx, bg, mc, true)
+	if err == nil && sm.Signature.Type == statecrypto.SigTypeDelegated {
+		if t, err := decodeDelegatedEthTx(sm, c.ethChainID()); err == nil {
+			return t.hashHex()
+		}
+	}
+	return EthHashFromCid(mc)
+}
+
 // logsForReceipt walks one receipt's events AMT and returns the ETH logs
 // that pass the filter. served=false signals a structural decode failure
 // (caller should fall back to the bridge).
-func (c *ChainAPI) logsForReceipt(ctx context.Context, bg hamt.BlockGetter, eventsRoot cid.Cid, f *ethLogFilter, txHash, blockHash, blockNumHex string, logIndex *uint64) ([]any, bool) {
+func (c *ChainAPI) logsForReceipt(ctx context.Context, bg hamt.BlockGetter, eventsRoot cid.Cid, f *ethLogFilter, txHash func() string, txIndexHex, blockHash, blockNumHex string, logIndex *uint64) ([]any, bool) {
 	var logs []any
 	failed := false
+	// Resolved on the first matching log only (see #182).
+	var resolvedHash string
+	hashOnce := func() string {
+		if resolvedHash == "" {
+			resolvedHash = txHash()
+		}
+		return resolvedHash
+	}
 	_, err := amt.ForEachRaw(ctx, eventsRoot, bg, &amt.LookupOptions{BitWidth: ltypes.EventAMTBitwidth}, func(_ uint64, val []byte) error {
 		var ev ltypes.Event
 		if err := ev.UnmarshalCBOR(bytes.NewReader(val)); err != nil {
@@ -201,8 +236,8 @@ func (c *ChainAPI) logsForReceipt(ctx context.Context, bg hamt.BlockGetter, even
 			"data":             "0x" + hex.EncodeToString(data),
 			"blockHash":        blockHash,
 			"blockNumber":      blockNumHex,
-			"transactionHash":  txHash,
-			"transactionIndex": "0x0",
+			"transactionHash":  hashOnce(),
+			"transactionIndex": txIndexHex,
 			"logIndex":         fmt.Sprintf("0x%x", *logIndex),
 			"removed":          false,
 		})
