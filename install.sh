@@ -87,12 +87,22 @@ warn()  { printf "  ${AMBER}!${RESET} %s\n" "$*"; }
 fail()  { printf "\n  ${RED}✗${RESET} ${BOLD}%s${RESET}\n\n" "$*"; exit 1; }
 info()  { printf "  ${DIM}%s${RESET}\n" "$*"; }
 
+# A container started without a TTY still has /dev/tty as a device node, so
+# `[ -r /dev/tty ]` says yes while opening it fails with ENXIO. Test the open
+# itself, otherwise every prompt leaks
+#   install.sh: line NNN: /dev/tty: No such device or address
+# to anyone installing from a container, an LXC guest or CI.
+tty_usable() {
+  [[ -r /dev/tty ]] || return 1
+  (exec 3</dev/tty) 2>/dev/null
+}
+
 ask() {
   local prompt="$1" default="${2:-y}" answer
   if [[ "${LANTERN_YES:-}" == "1" ]]; then
     [[ "$default" == "y" ]] && return 0 || return 1
   fi
-  if [[ ! -r /dev/tty ]]; then
+  if ! tty_usable; then
     [[ "$default" == "y" ]] && return 0 || return 1
   fi
   if [[ "$default" == "y" ]]; then
@@ -100,7 +110,9 @@ ask() {
   else
     printf "  ${CYAN}?${RESET} %s ${DIM}[y/N]${RESET} " "$prompt"
   fi
-  read -r answer </dev/tty 2>/dev/null || answer=""
+  # stderr is silenced first on purpose: a failing input redirection is
+  # reported by the shell before later redirections are applied.
+  read -r answer 2>/dev/null </dev/tty || answer=""
   answer="${answer:-$default}"
   [[ "$answer" =~ ^[Yy]$ ]]
 }
@@ -111,11 +123,11 @@ choose() {
   local prompt="$1"; shift
   local default="$1"; shift
   local answer
-  if [[ "${LANTERN_YES:-}" == "1" ]] || [[ ! -r /dev/tty ]]; then
+  if [[ "${LANTERN_YES:-}" == "1" ]] || ! tty_usable; then
     echo "$default"; return
   fi
   printf "  ${CYAN}?${RESET} %s ${DIM}[default: %s]${RESET} " "$prompt" "$default"
-  read -r answer </dev/tty 2>/dev/null || answer=""
+  read -r answer 2>/dev/null </dev/tty || answer=""
   echo "${answer:-$default}"
 }
 
@@ -441,7 +453,7 @@ node_type_setup() {
     info "  ${BOLD}p${RESET}  PDP Node    ${DIM}— mid node: persistent 2-5 GB cache + prove/settle + backup block producer${RESET}"
     info "  ${BOLD}f${RESET}  Full Node   ${DIM}— snapshot-free full node, serves the whole chain (track in progress)${RESET}"
     echo
-    if [[ "${LANTERN_YES:-}" == "1" ]] || [[ ! -r /dev/tty ]]; then
+    if [[ "${LANTERN_YES:-}" == "1" ]] || ! tty_usable; then
       choice="l"
     else
       choice="$(choose 'Which node type?' l)"
