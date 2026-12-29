@@ -1592,12 +1592,13 @@ func (c *ChainAPI) MpoolPushMessage(ctx context.Context, msgIn *types.Message, s
 	msg := *msgIn
 
 	// ID-typed From (f0...) is not reorg-stable; resolve to the pubkey
-	// address (lotus does the same, with a warning).
+	// address, and fail if that isn't possible (as lotus does).
 	if msg.From.Protocol() == address.ID {
-		resolved := c.resolveToKeyAddress(ctx, msg.From)
-		if resolved != msg.From && resolved != address.Undef {
-			msg.From = resolved
+		resolved, err := c.StateAccountKey(ctx, msg.From, types.EmptyTSK)
+		if err != nil {
+			return nil, fmt.Errorf("getting key address: %w", err)
 		}
+		msg.From = resolved
 	}
 
 	// Serialize estimate+sign+publish per sender.
