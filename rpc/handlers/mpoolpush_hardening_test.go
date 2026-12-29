@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -291,5 +292,88 @@ func TestMpoolPushMessage_UnresolvedIDFromRejected(t *testing.T) {
 	}
 	if len(pub.published) != 0 {
 		t.Fatalf("nothing must be published on rejection, got %d", len(pub.published))
+	}
+}
+
+// pendingPublisher also lists what it published, so nonces stack like they
+// do on net/mpool.Pool.
+type pendingPublisher struct{ stubPublisher }
+
+func (p *pendingPublisher) Pending() []*types.SignedMessage {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return append([]*types.SignedMessage(nil), p.published...)
+}
+
+// lantern#146: concurrent pushes that leave the nonce to the node must each
+// get their own, whether From is the pubkey or the ID address.
+func TestMpoolPushMessage_ConcurrentNonces(t *testing.T) {
+	c, from, _, _ := newFundedCAPI(t, big.NewInt(1e18))
+	pub := &pendingPublisher{}
+	c.Mpool = pub
+	idAddr, _ := address.NewIDAddress(testSenderID)
+
+	const n = 8
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	for i := 0; i < n; i++ {
+		msg := testPushMsg(from)
+		if i%2 == 1 {
+			msg.From = idAddr
+		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			if _, err := c.MpoolPushMessage(context.Background(), msg, nil); err != nil {
+				t.Errorf("push: %v", err)
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
+
+	if len(pub.published) != n {
+		t.Fatalf("expected %d published, got %d", n, len(pub.published))
+	}
+	for i, sm := range pub.published {
+		if want := uint64(testSenderNonce + i); sm.Message.Nonce != want {
+			t.Errorf("message %d: nonce = %d, want %d", i, sm.Message.Nonce, want)
+		}
+	}
+}
+
+// lantern#146: balance must cover Value + GasFeeCap*GasLimit.
+func TestMpoolPushMessage_BalanceCheck(t *testing.T) {
+	const value = 1000
+	required := big.NewInt(value + 200*1_000_000)
+
+	for _, tc := range []struct {
+		name    string
+		balance big.Int
+		wantErr bool
+	}{
+		{"exact", required, false},
+		{"one short", big.Sub(required, big.NewInt(1)), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, from, pub, _ := newFundedCAPI(t, tc.balance)
+			msg := testPushMsg(from)
+			msg.Value = big.NewInt(value)
+
+			_, err := c.MpoolPushMessage(context.Background(), msg, nil)
+			if tc.wantErr {
+				if err == nil || !strings.Contains(err.Error(), "not enough funds") {
+					t.Fatalf("err = %v, want not enough funds", err)
+				}
+				if len(pub.published) != 0 {
+					t.Fatalf("nothing must be published on rejection, got %d", len(pub.published))
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("MpoolPushMessage: %v", err)
+			}
+		})
 	}
 }
